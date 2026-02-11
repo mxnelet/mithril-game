@@ -3,370 +3,617 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>MITHRIL - Aventura RPG</title>
+    <title>MITHRIL - Joc RPG de Text</title>
+    <link rel="stylesheet" href="https://pyscript.net/latest/pyscript.css" />
+    <script defer src="https://pyscript.net/latest/pyscript.js"></script>
     <style>
         * {
             margin: 0;
             padding: 0;
             box-sizing: border-box;
         }
-
+        
         body {
             font-family: 'Courier New', monospace;
             background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
-            color: #eee;
-            min-height: 100vh;
-            display: flex;
-            justify-content: center;
-            align-items: center;
+            color: #00ff00;
             padding: 20px;
+            min-height: 100vh;
         }
-
-        .game-container {
-            max-width: 800px;
-            width: 100%;
-            background: rgba(0, 0, 0, 0.7);
-            border: 3px solid #4a90e2;
+        
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: rgba(0, 0, 0, 0.8);
+            border: 2px solid #00ff00;
             border-radius: 10px;
             padding: 30px;
-            box-shadow: 0 0 30px rgba(74, 144, 226, 0.5);
+            box-shadow: 0 0 30px rgba(0, 255, 0, 0.3);
         }
-
-        .logo {
+        
+        #game-title {
             text-align: center;
-            margin-bottom: 30px;
-            font-size: 14px;
-            color: #88caff;
-            line-height: 1.2;
-            white-space: pre;
-        }
-
-        .screen {
-            display: none;
-        }
-
-        .screen.active {
-            display: block;
-        }
-
-        .menu {
-            text-align: center;
-        }
-
-        .menu h2 {
-            color: #88caff;
+            color: #00ff00;
+            font-size: 2em;
             margin-bottom: 20px;
-            font-size: 24px;
+            text-shadow: 0 0 10px #00ff00;
+            white-space: pre;
+            font-size: 0.6em;
+            line-height: 1.2;
         }
-
-        button {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            color: white;
-            border: none;
-            padding: 15px 30px;
-            margin: 10px;
+        
+        #output {
+            background: #000;
+            border: 1px solid #00ff00;
+            border-radius: 5px;
+            padding: 20px;
+            min-height: 400px;
+            max-height: 500px;
+            overflow-y: auto;
+            margin-bottom: 20px;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+        
+        #output::-webkit-scrollbar {
+            width: 10px;
+        }
+        
+        #output::-webkit-scrollbar-track {
+            background: #1a1a2e;
+        }
+        
+        #output::-webkit-scrollbar-thumb {
+            background: #00ff00;
+            border-radius: 5px;
+        }
+        
+        .input-container {
+            display: flex;
+            gap: 10px;
+        }
+        
+        #user-input {
+            flex: 1;
+            background: #000;
+            border: 1px solid #00ff00;
+            color: #00ff00;
+            padding: 12px;
+            border-radius: 5px;
+            font-family: 'Courier New', monospace;
             font-size: 16px;
+        }
+        
+        #user-input:focus {
+            outline: none;
+            box-shadow: 0 0 10px rgba(0, 255, 0, 0.5);
+        }
+        
+        button {
+            background: #00ff00;
+            color: #000;
+            border: none;
+            padding: 12px 24px;
             border-radius: 5px;
             cursor: pointer;
             font-family: 'Courier New', monospace;
-            transition: all 0.3s;
-            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
-        }
-
-        button:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.4);
-            background: linear-gradient(135deg, #764ba2 0%, #667eea 100%);
-        }
-
-        button:active {
-            transform: translateY(0);
-        }
-
-        input[type="text"], select {
-            background: rgba(255, 255, 255, 0.1);
-            border: 2px solid #4a90e2;
-            color: white;
-            padding: 12px;
+            font-weight: bold;
             font-size: 16px;
-            border-radius: 5px;
-            font-family: 'Courier New', monospace;
-            margin: 10px 0;
-            width: 100%;
-            max-width: 300px;
+            transition: all 0.3s;
         }
-
-        input[type="text"]:focus, select:focus {
-            outline: none;
-            border-color: #88caff;
-            box-shadow: 0 0 10px rgba(74, 144, 226, 0.5);
+        
+        button:hover {
+            background: #00cc00;
+            box-shadow: 0 0 15px rgba(0, 255, 0, 0.7);
         }
-
+        
+        button:active {
+            transform: scale(0.95);
+        }
+        
         .stats-bar {
-            background: rgba(0, 0, 0, 0.5);
-            padding: 15px;
-            border-radius: 5px;
-            margin-bottom: 20px;
-            border: 2px solid #4a90e2;
-        }
-
-        .stats-bar p {
-            margin: 5px 0;
-        }
-
-        .color-cyan { color: #00ffff; }
-        .color-green { color: #00ff00; }
-        .color-yellow { color: #ffff00; }
-        .color-red { color: #ff0000; }
-        .color-magenta { color: #ff00ff; }
-        .color-blue { color: #4a90e2; }
-
-        .game-text {
-            background: rgba(0, 0, 0, 0.3);
-            padding: 20px;
-            border-radius: 5px;
-            margin: 15px 0;
-            border-left: 4px solid #4a90e2;
-            min-height: 100px;
-        }
-
-        .action-buttons {
             display: flex;
-            flex-wrap: wrap;
-            justify-content: center;
-            gap: 10px;
-        }
-
-        .inventory-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
-            gap: 10px;
-            margin: 20px 0;
-        }
-
-        .inventory-item {
-            background: rgba(255, 255, 255, 0.1);
-            padding: 10px;
+            justify-content: space-around;
+            margin-bottom: 20px;
+            padding: 15px;
+            background: rgba(0, 255, 0, 0.1);
             border-radius: 5px;
-            border: 1px solid #4a90e2;
+            border: 1px solid #00ff00;
         }
-
-        .battle-screen {
+        
+        .stat-item {
             text-align: center;
         }
-
-        .enemy-info {
-            background: rgba(139, 0, 0, 0.3);
-            padding: 15px;
-            border-radius: 5px;
-            margin: 15px 0;
-            border: 2px solid #ff0000;
+        
+        .stat-label {
+            color: #00ff00;
+            font-size: 12px;
+            margin-bottom: 5px;
         }
-
-        .hp-bar {
-            background: rgba(0, 0, 0, 0.5);
-            border-radius: 10px;
-            height: 25px;
-            margin: 10px 0;
-            overflow: hidden;
-            border: 2px solid #4a90e2;
-        }
-
-        .hp-fill {
-            background: linear-gradient(90deg, #00ff00 0%, #ffff00 50%, #ff0000 100%);
-            height: 100%;
-            transition: width 0.3s;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            color: #000;
+        
+        .stat-value {
+            color: #fff;
+            font-size: 18px;
             font-weight: bold;
         }
-
-        .race-option {
-            background: rgba(255, 255, 255, 0.1);
-            padding: 15px;
-            margin: 10px 0;
-            border-radius: 5px;
-            border: 2px solid #4a90e2;
-            cursor: pointer;
-            transition: all 0.3s;
-        }
-
-        .race-option:hover {
-            background: rgba(74, 144, 226, 0.3);
-            transform: scale(1.02);
-        }
-
-        .race-option.selected {
-            border-color: #00ff00;
-            background: rgba(0, 255, 0, 0.2);
-        }
-
-        @media (max-width: 600px) {
-            .game-container {
+        
+        .color-red { color: #ff4444; }
+        .color-green { color: #00ff00; }
+        .color-blue { color: #4488ff; }
+        .color-yellow { color: #ffff00; }
+        .color-magenta { color: #ff00ff; }
+        .color-cyan { color: #00ffff; }
+        .color-white { color: #ffffff; }
+        .color-gray { color: #888888; }
+        
+        @media (max-width: 768px) {
+            .container {
                 padding: 15px;
             }
             
-            button {
-                padding: 12px 20px;
-                font-size: 14px;
+            #game-title {
+                font-size: 0.4em;
             }
-
-            .logo {
-                font-size: 10px;
+            
+            #output {
+                font-size: 12px;
+                min-height: 300px;
             }
+            
+            .stats-bar {
+                flex-direction: column;
+                gap: 10px;
+            }
+        }
+        
+        .loading {
+            text-align: center;
+            padding: 20px;
+            color: #00ff00;
+        }
+        
+        .loading::after {
+            content: '...';
+            animation: loading 1.5s infinite;
+        }
+        
+        @keyframes loading {
+            0%, 100% { opacity: 0; }
+            50% { opacity: 1; }
         }
     </style>
 </head>
 <body>
-    <div class="game-container">
-        <div class="logo">
-          ▄▄▄▄███▄▄▄▄    ▄█      ███        ▄█    █▄       ▄████████  ▄█   ▄█       
-        ▄██▀▀▀███▀▀▀██▄ ███  ▀█████████▄   ███    ███     ███    ███ ███  ███       
-        ███   ███   ███ ███▌    ▀███▀▀██   ███    ███     ███    ███ ███▌ ███       
-        ███   ███   ███ ███▌     ███   ▀  ▄███▄▄▄▄███▄▄  ▄███▄▄▄▄██▀ ███▌ ███       
-        ███   ███   ███ ███▌     ███     ▀▀███▀▀▀▀███▀  ▀▀███▀▀▀▀▀   ███▌ ███       
-        ███   ███   ███ ███      ███       ███    ███   ▀███████████ ███  ███       
-        ███   ███   ███ ███      ███       ███    ███     ███    ███ ███  ███▌    ▄ 
-         ▀█   ███   █▀  █▀      ▄████▀     ███    █▀      ███    ███ █▀   █████▄▄██ 
-                                                          ███    ███      ▀         
-                                        ® Manel Roca                               
+    <div class="container">
+        <div id="game-title">
+  ▄▄▄▄███▄▄▄▄    ▄█      ███        ▄█    █▄       ▄████████  ▄█   ▄█       
+▄██▀▀▀███▀▀▀██▄ ███  ▀█████████▄   ███    ███     ███    ███ ███  ███       
+███   ███   ███ ███▌    ▀███▀▀██   ███    ███     ███    ███ ███▌ ███       
+███   ███   ███ ███▌     ███   ▀  ▄███▄▄▄▄███▄▄  ▄███▄▄▄▄██▀ ███▌ ███       
+███   ███   ███ ███▌     ███     ▀▀███▀▀▀▀███▀  ▀▀███▀▀▀▀▀   ███▌ ███       
+███   ███   ███ ███      ███       ███    ███   ▀███████████ ███  ███       
+███   ███   ███ ███      ███       ███    ███     ███    ███ ███  ███▌    ▄ 
+ ▀█   ███   █▀  █▀      ▄████▀     ███    █▀      ███    ███ █▀   █████▄▄██ 
+                                                  ███    ███      ▀         
+                                ® Versió Web                               
         </div>
-
-        <!-- Pantalla de menú principal -->
-        <div id="main-menu" class="screen active">
-            <div class="menu">
-                <h2>Menú Principal</h2>
-                <button onclick="startNewGame()">Nova Partida</button>
-                <button onclick="showCredits()">Crèdits</button>
+        
+        <div class="stats-bar" id="stats-bar" style="display: none;">
+            <div class="stat-item">
+                <div class="stat-label">Jugador</div>
+                <div class="stat-value" id="player-name">---</div>
             </div>
-        </div>
-
-        <!-- Pantalla de creación de personaje -->
-        <div id="character-creation" class="screen">
-            <div class="menu">
-                <h2>Creació de Personatge</h2>
-                <div style="margin: 20px 0;">
-                    <label for="player-name" style="display: block; margin-bottom: 10px;">Quin és el teu nom?</label>
-                    <input type="text" id="player-name" placeholder="Nom del personatge" maxlength="20">
-                </div>
-                
-                <h3 style="color: #88caff; margin: 20px 0;">Selecciona la teva raça:</h3>
-                
-                <div class="race-option" onclick="selectRace(1)">
-                    <h4 class="color-green">🏹 Elf</h4>
-                    <p>Àgil i ràpid, però amb menys vida</p>
-                    <small>Vida: 80 | Atac: 25 | Armadura: 5 | Agilitat: 85%</small>
-                </div>
-
-                <div class="race-option" onclick="selectRace(2)">
-                    <h4 class="color-blue">⚔️ Humà</h4>
-                    <p>Equilibrat en totes les estadístiques</p>
-                    <small>Vida: 100 | Atac: 25 | Armadura: 5 | Agilitat: 70%</small>
-                </div>
-
-                <div class="race-option" onclick="selectRace(3)">
-                    <h4 class="color-yellow">🛡️ Nan</h4>
-                    <p>Resistent però més lent</p>
-                    <small>Vida: 120 | Atac: 20 | Armadura: 10 | Agilitat: 50%</small>
-                </div>
-
-                <button onclick="createCharacter()" style="margin-top: 20px;">Crear Personatge</button>
+            <div class="stat-item">
+                <div class="stat-label">Vida</div>
+                <div class="stat-value color-red" id="player-hp">---</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-label">Ruta</div>
+                <div class="stat-value color-cyan" id="player-route">---</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-label">KM</div>
+                <div class="stat-value color-green" id="player-km">---</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-label">Monedes</div>
+                <div class="stat-value color-yellow" id="player-coins">---</div>
             </div>
         </div>
-
-        <!-- Pantalla principal del juego -->
-        <div id="game-screen" class="screen">
-            <div class="stats-bar">
-                <p><span class="color-cyan" id="player-name-display">Aventurer</span> | 
-                   Vida: <span class="color-green" id="player-hp">100</span> | 
-                   Nivell: <span class="color-yellow" id="player-level">1</span> | 
-                   EXP: <span class="color-blue" id="player-exp">0</span> | 
-                   Monedes: <span class="color-yellow" id="player-coins">0</span></p>
-                <p>Ruta: <span id="current-route">1</span> | KM: <span id="current-km">0</span></p>
-            </div>
-
-            <div class="game-text" id="game-log">
-                Benvingut a Mithril! Estàs preparat per l'aventura?
-            </div>
-
-            <div class="action-buttons">
-                <button onclick="walk()">🚶 Caminar</button>
-                <button onclick="showInventory()">🎒 Inventari</button>
-                <button onclick="showStats()">📊 Stats</button>
-                <button onclick="rest()">💤 Descansar</button>
-                <button onclick="saveGame()">💾 Guardar</button>
-            </div>
+        
+        <div id="output">
+            <div class="loading">Carregant el joc</div>
         </div>
-
-        <!-- Pantalla de batalla -->
-        <div id="battle-screen" class="screen">
-            <div class="stats-bar">
-                <p><span class="color-cyan" id="battle-player-name">Tu</span> - 
-                   Vida: <span class="color-green" id="battle-player-hp">100</span></p>
-                <div class="hp-bar">
-                    <div class="hp-fill" id="player-hp-bar" style="width: 100%;">100%</div>
-                </div>
-            </div>
-
-            <div class="enemy-info">
-                <h3 class="color-red" id="enemy-name">Enemic</h3>
-                <p>Vida: <span class="color-red" id="enemy-hp">30</span></p>
-                <div class="hp-bar">
-                    <div class="hp-fill" id="enemy-hp-bar" style="width: 100%; background: linear-gradient(90deg, #ff0000 0%, #ff4444 100%);">100%</div>
-                </div>
-            </div>
-
-            <div class="game-text" id="battle-log">
-                Ha aparegut un enemic!
-            </div>
-
-            <div class="action-buttons">
-                <button onclick="attack()">⚔️ Atacar</button>
-                <button onclick="defend()">🛡️ Defensar</button>
-                <button onclick="usePotion()">🧪 Usar Poció</button>
-                <button onclick="flee()">🏃 Fugir</button>
-            </div>
-        </div>
-
-        <!-- Pantalla de inventario -->
-        <div id="inventory-screen" class="screen">
-            <h2 class="color-magenta" style="text-align: center; margin-bottom: 20px;">Inventari</h2>
-            <div id="inventory-content" class="inventory-grid">
-                <!-- El inventario se genera dinámicamente -->
-            </div>
-            <div style="text-align: center; margin-top: 20px;">
-                <button onclick="backToGame()">Tornar</button>
-            </div>
-        </div>
-
-        <!-- Pantalla de stats -->
-        <div id="stats-screen" class="screen">
-            <h2 class="color-blue" style="text-align: center; margin-bottom: 20px;">Estadístiques</h2>
-            <div class="stats-bar" id="stats-content">
-                <!-- Las stats se generan dinámicamente -->
-            </div>
-            <div style="text-align: center; margin-top: 20px;">
-                <button onclick="backToGame()">Tornar</button>
-            </div>
-        </div>
-
-        <!-- Pantalla de créditos -->
-        <div id="credits-screen" class="screen">
-            <div class="menu" style="text-align: center;">
-                <h2>Crèdits</h2>
-                <div class="game-text">
-                    <p>MITHRIL - Aventura RPG</p>
-                    <p>® Manel Roca</p>
-                    <p style="margin-top: 20px;">Versió Web adaptada</p>
-                    <p>Un joc d'aventures i combat</p>
-                </div>
-                <button onclick="backToMainMenu()">Tornar al Menú</button>
-            </div>
+        
+        <div class="input-container">
+            <input type="text" id="user-input" placeholder="Escriu la teva comanda aquí..." autocomplete="off">
+            <button id="send-btn" onclick="sendCommand()">Enviar</button>
         </div>
     </div>
 
-    <script src="game.js"></script>
+    <py-config>
+        packages = []
+    </py-config>
+
+    <py-script>
+import json
+import random
+
+class GameState:
+    def __init__(self):
+        self.reset()
+    
+    def reset(self):
+        self.datos = {"nueva_partida": True, "nom": "", "lvl": 1, "exp": 0, "event_anell": False}
+        self.stats = {"raça": "", "vida": 100, "vida_max": 100, "atac": 10, "defensa": 5, "agilitat": 5, "monedes": 0}
+        self.rutas = {"ruta": 1, "km": 0}
+        self.inventari = {"inventari_buit": True}
+        self.enemies_data = {
+            "1": {"Goblin": [30, 8, 3], "Orc": [50, 12, 5]},
+            "2": {"Troll": [70, 15, 7], "Esquelet": [40, 10, 4]},
+            "3": {"Drac": [200, 30, 15]}
+        }
+        self.state = "menu"
+        self.waiting_for = None
+        self.temp_data = {}
+
+game = GameState()
+
+def add_output(text, color=""):
+    from js import document
+    output = document.getElementById("output")
+    if color:
+        text = f'<span class="color-{color}">{text}</span>'
+    output.innerHTML += text + "<br>"
+    output.scrollTop = output.scrollHeight
+
+def clear_output():
+    from js import document
+    document.getElementById("output").innerHTML = ""
+
+def update_stats():
+    from js import document
+    if game.state != "menu":
+        document.getElementById("stats-bar").style.display = "flex"
+        document.getElementById("player-name").innerText = game.datos.get("nom", "---")
+        document.getElementById("player-hp").innerText = f"{game.stats['vida']}/{game.stats['vida_max']}"
+        document.getElementById("player-route").innerText = str(game.rutas["ruta"])
+        document.getElementById("player-km").innerText = str(game.rutas["km"])
+        document.getElementById("player-coins").innerText = str(game.stats["monedes"])
+    else:
+        document.getElementById("stats-bar").style.display = "none"
+
+def show_menu():
+    clear_output()
+    add_output("=== MENÚ PRINCIPAL ===", "cyan")
+    add_output("")
+    if game.datos["nueva_partida"]:
+        add_output("1. Nova Partida")
+        add_output("2. Sortir")
+    else:
+        add_output("0. Continuar")
+        add_output("1. Nova Partida")
+        add_output("2. Sortir")
+    add_output("")
+    add_output("Escriu el número de la teva opció:")
+    game.state = "menu"
+    game.waiting_for = "menu_choice"
+
+def start_new_game():
+    clear_output()
+    add_output("=== NOVA PARTIDA ===", "green")
+    add_output("")
+    add_output("Quin és el teu nom?")
+    game.state = "new_game"
+    game.waiting_for = "player_name"
+
+def choose_race():
+    clear_output()
+    add_output("=== SELECCIÓ DE RAÇA ===", "magenta")
+    add_output("")
+    add_output("1. Elf (Àgil, menys vida)")
+    add_output("2. Humà (Estàndard, equilibrat)")
+    add_output("3. Nan (Resistent, menys atac i agilitat)")
+    add_output("")
+    add_output("Tria la teva raça (1, 2, 3):")
+    game.waiting_for = "race_choice"
+
+def set_race(choice):
+    if choice == 1:
+        game.stats = {"raça": "Elf", "vida": 80, "vida_max": 80, "atac": 12, "defensa": 4, "agilitat": 8, "monedes": 10}
+    elif choice == 2:
+        game.stats = {"raça": "Humà", "vida": 100, "vida_max": 100, "atac": 10, "defensa": 5, "agilitat": 5, "monedes": 10}
+    else:
+        game.stats = {"raça": "Nan", "vida": 120, "vida_max": 120, "atac": 8, "defensa": 8, "agilitat": 3, "monedes": 10}
+    
+    game.datos["nueva_partida"] = False
+    clear_output()
+    add_output(f"Personatge creat: {game.datos['nom']} ({game.stats['raça']})", "green")
+    add_output(f"Vida: {game.stats['vida']}, Atac: {game.stats['atac']}, Defensa: {game.stats['defensa']}, Agilitat: {game.stats['agilitat']}")
+    add_output("")
+    add_output("Prem ENTER per començar la teva aventura...", "yellow")
+    game.state = "playing"
+    game.waiting_for = "start_adventure"
+
+def show_game_menu():
+    add_output("")
+    add_output(f"{game.datos['nom']} --- Vida: {game.stats['vida']}, Ruta: {game.rutas['ruta']}, KM: {game.rutas['km']}", "cyan")
+    add_output("")
+    add_output("1. Caminar")
+    add_output("2. Inventari")
+    add_output("3. Stats")
+    add_output("4. Guardar i Sortir")
+    add_output("")
+    add_output("Què vols fer?")
+    game.waiting_for = "game_action"
+
+def walk():
+    game.rutas["km"] += 1
+    event = random.choice(["res", "res", "batalla", "monedes", "res"])
+    add_output("")
+    add_output(f"Caminant... (KM: {game.rutas['km']})", "green")
+    
+    if event == "batalla":
+        start_battle()
+    elif event == "monedes":
+        monedes = random.randint(3, 8)
+        game.stats["monedes"] += monedes
+        add_output(f"Has trobat {monedes} monedes!", "yellow")
+        update_stats()
+        show_game_menu()
+    else:
+        add_output("No passa res interessant...")
+        update_stats()
+        show_game_menu()
+
+def start_battle():
+    ruta_str = str(game.rutas["ruta"])
+    enemies = list(game.enemies_data.get(ruta_str, {}).keys())
+    if not enemies:
+        add_output("No hi ha enemics en aquesta ruta.")
+        show_game_menu()
+        return
+    
+    enemy_name = random.choice(enemies)
+    enemy_stats = game.enemies_data[ruta_str][enemy_name].copy()
+    game.temp_data["enemy_name"] = enemy_name
+    game.temp_data["enemy_hp"] = enemy_stats[0]
+    game.temp_data["enemy_atac"] = enemy_stats[1]
+    game.temp_data["enemy_def"] = enemy_stats[2]
+    
+    add_output("")
+    add_output(f"=== BATALLA! ===", "red")
+    add_output(f"Ha aparegut un {enemy_name}!", "red")
+    add_output(f"Vida: {game.temp_data['enemy_hp']}, Atac: {game.temp_data['enemy_atac']}, Defensa: {game.temp_data['enemy_def']}")
+    add_output("")
+    show_battle_options()
+
+def show_battle_options():
+    add_output("1. Atacar")
+    add_output("2. Fugir")
+    add_output("")
+    add_output("Què fas?")
+    game.waiting_for = "battle_action"
+
+def attack():
+    damage = max(1, game.stats["atac"] - game.temp_data["enemy_def"] + random.randint(-2, 2))
+    game.temp_data["enemy_hp"] -= damage
+    add_output("")
+    add_output(f"Ataces! Fas {damage} de dany.", "green")
+    
+    if game.temp_data["enemy_hp"] <= 0:
+        win_battle()
+        return
+    
+    add_output(f"{game.temp_data['enemy_name']} té {game.temp_data['enemy_hp']} HP restants.")
+    enemy_damage = max(1, game.temp_data["enemy_atac"] - game.stats["defensa"] + random.randint(-2, 2))
+    game.stats["vida"] -= enemy_damage
+    add_output(f"{game.temp_data['enemy_name']} t'ataca! Reps {enemy_damage} de dany.", "red")
+    add_output(f"La teva vida: {game.stats['vida']}/{game.stats['vida_max']}")
+    
+    if game.stats["vida"] <= 0:
+        game_over()
+        return
+    
+    update_stats()
+    show_battle_options()
+
+def flee():
+    chance = random.randint(1, 100)
+    if chance <= 50 + game.stats["agilitat"] * 3:
+        add_output("")
+        add_output("Has aconseguit fugir!", "green")
+        if game.stats["monedes"] >= 3:
+            game.stats["monedes"] -= 3
+            add_output("Perds 3 monedes en la fugida...", "yellow")
+        update_stats()
+        show_game_menu()
+    else:
+        add_output("")
+        add_output("No has pogut fugir!", "red")
+        enemy_damage = max(1, game.temp_data["enemy_atac"] - game.stats["defensa"] + random.randint(-2, 2))
+        game.stats["vida"] -= enemy_damage
+        add_output(f"{game.temp_data['enemy_name']} t'ataca! Reps {enemy_damage} de dany.", "red")
+        add_output(f"La teva vida: {game.stats['vida']}/{game.stats['vida_max']}")
+        
+        if game.stats["vida"] <= 0:
+            game_over()
+            return
+        
+        update_stats()
+        show_battle_options()
+
+def win_battle():
+    add_output("")
+    add_output(f"Has derrotat el {game.temp_data['enemy_name']}!", "green")
+    exp = random.randint(10, 20)
+    monedes = random.randint(5, 15)
+    game.datos["exp"] += exp
+    game.stats["monedes"] += monedes
+    add_output(f"+{exp} EXP", "blue")
+    add_output(f"+{monedes} monedes", "yellow")
+    
+    if game.datos["exp"] >= game.datos["lvl"] * 100:
+        game.datos["lvl"] += 1
+        game.datos["exp"] = 0
+        game.stats["vida_max"] += 10
+        game.stats["vida"] = game.stats["vida_max"]
+        game.stats["atac"] += 2
+        game.stats["defensa"] += 1
+        add_output("")
+        add_output(f"=== PUJA DE NIVELL! ===", "magenta")
+        add_output(f"Ara ets nivell {game.datos['lvl']}!", "magenta")
+    
+    game.temp_data.clear()
+    update_stats()
+    show_game_menu()
+
+def game_over():
+    clear_output()
+    add_output("===================", "red")
+    add_output("    HAS MORT", "red")
+    add_output("===================", "red")
+    add_output("")
+    add_output(f"Estadístiques finals:")
+    add_output(f"Nom: {game.datos['nom']}")
+    add_output(f"Nivell: {game.datos['lvl']}")
+    add_output(f"Ruta: {game.rutas['ruta']}, KM: {game.rutas['km']}")
+    add_output("")
+    add_output("Prem ENTER per tornar al menú principal...")
+    game.reset()
+    game.waiting_for = "game_over"
+
+def show_stats():
+    add_output("")
+    add_output("=== ESTADÍSTIQUES ===", "cyan")
+    add_output(f"Nom: {game.datos['nom']}")
+    add_output(f"Raça: {game.stats['raça']}")
+    add_output(f"Nivell: {game.datos['lvl']}")
+    add_output(f"EXP: {game.datos['exp']}/{game.datos['lvl'] * 100}")
+    add_output(f"Vida: {game.stats['vida']}/{game.stats['vida_max']}")
+    add_output(f"Atac: {game.stats['atac']}")
+    add_output(f"Defensa: {game.stats['defensa']}")
+    add_output(f"Agilitat: {game.stats['agilitat']}")
+    add_output(f"Monedes: {game.stats['monedes']}")
+    add_output("")
+    show_game_menu()
+
+def show_inventory():
+    add_output("")
+    if game.inventari.get("inventari_buit", True):
+        add_output("El teu inventari està buit.", "gray")
+    else:
+        add_output("=== INVENTARI ===", "magenta")
+        for item, data in game.inventari.items():
+            if item != "inventari_buit":
+                add_output(f"- {item}: {data[0]}")
+    add_output("")
+    show_game_menu()
+
+def process_command(cmd):
+    cmd = cmd.strip()
+    
+    if not cmd:
+        if game.waiting_for in ["start_adventure", "game_over"]:
+            if game.waiting_for == "game_over":
+                show_menu()
+            else:
+                show_game_menu()
+        return
+    
+    if game.waiting_for == "menu_choice":
+        try:
+            choice = int(cmd)
+            if game.datos["nueva_partida"]:
+                if choice == 1:
+                    start_new_game()
+                elif choice == 2:
+                    add_output("Gràcies per jugar! Tanca la pestanya per sortir.", "yellow")
+            else:
+                if choice == 0:
+                    game.state = "playing"
+                    show_game_menu()
+                elif choice == 1:
+                    game.reset()
+                    start_new_game()
+                elif choice == 2:
+                    add_output("Gràcies per jugar! Tanca la pestanya per sortir.", "yellow")
+        except:
+            add_output("Opció no vàlida.", "red")
+    
+    elif game.waiting_for == "player_name":
+        if cmd:
+            game.datos["nom"] = cmd
+            choose_race()
+        else:
+            add_output("El nom no pot estar buit!", "red")
+    
+    elif game.waiting_for == "race_choice":
+        try:
+            choice = int(cmd)
+            if choice in [1, 2, 3]:
+                set_race(choice)
+            else:
+                add_output("Tria 1, 2 o 3", "red")
+        except:
+            add_output("Entrada no vàlida", "red")
+    
+    elif game.waiting_for == "game_action":
+        try:
+            choice = int(cmd)
+            if choice == 1:
+                walk()
+            elif choice == 2:
+                show_inventory()
+            elif choice == 3:
+                show_stats()
+            elif choice == 4:
+                add_output("Partida guardada! Tornant al menú...", "green")
+                update_stats()
+                show_menu()
+        except:
+            add_output("Opció no vàlida", "red")
+    
+    elif game.waiting_for == "battle_action":
+        try:
+            choice = int(cmd)
+            if choice == 1:
+                attack()
+            elif choice == 2:
+                flee()
+            else:
+                add_output("Opció no vàlida", "red")
+        except:
+            add_output("Opció no vàlida", "red")
+
+show_menu()
+    </py-script>
+
+    <script>
+        function sendCommand() {
+            const input = document.getElementById('user-input');
+            const command = input.value;
+            
+            if (command.trim()) {
+                const output = document.getElementById('output');
+                output.innerHTML += `<span class="color-cyan">&gt; ${command}</span><br>`;
+                output.scrollTop = output.scrollHeight;
+            }
+            
+            try {
+                pyscript.interpreter.globals.get('process_command')(command);
+            } catch (e) {
+                console.error('Error:', e);
+            }
+            
+            input.value = '';
+        }
+        
+        document.getElementById('user-input').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                sendCommand();
+            }
+        });
+    </script>
 </body>
 </html>
