@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MITHRIL - Aventura RPG</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Courier New', monospace;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            color: #eee;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .game-container {
+            max-width: 800px;
+            width: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            border: 3px solid #4a90e2;
+            border-radius: 10px;
+            padding: 30px;
+            box-shadow: 0 0 30px rgba(74, 144, 226, 0.5);
+        }
+
+        .logo {
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 14px;
+            color: #88caff;
+            line-height: 1.2;
+            white-space: pre;
+        }
+
+        .screen {
+            display: none;
+        }
+
+        .screen.active {
+            display: block;
+        }
+
+        .menu {
+            text-align: center;
+        }
+
+        .menu h2 {
+            color: #88caff;
+            margin-bottom: 20px;
+            font-size: 24px;
+        }
+
+        button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            margin: 10px;
+            font-size: 16px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-family: 'Courier New', monospace;
+            transition: all 0.3s;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.4);
+            background: linear-gradient(135deg, #764ba2 0%, #667eea 100%);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        input[type="text"], select {
+            background: rgba(255, 255, 255, 0.1);
+            border: 2px solid #4a90e2;
+            color: white;
+            padding: 12px;
+            font-size: 16px;
+            border-radius: 5px;
+            font-family: 'Courier New', monospace;
+            margin: 10px 0;
+            width: 100%;
+            max-width: 300px;
+        }
+
+        input[type="text"]:focus, select:focus {
+            outline: none;
+            border-color: #88caff;
+            box-shadow: 0 0 10px rgba(74, 144, 226, 0.5);
+        }
+
+        .stats-bar {
+            background: rgba(0, 0, 0, 0.5);
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+            border: 2px solid #4a90e2;
+        }
+
+        .stats-bar p {
+            margin: 5px 0;
+        }
+
+        .color-cyan { color: #00ffff; }
+        .color-green { color: #00ff00; }
+        .color-yellow { color: #ffff00; }
+        .color-red { color: #ff0000; }
+        .color-magenta { color: #ff00ff; }
+        .color-blue { color: #4a90e2; }
+
+        .game-text {
+            background: rgba(0, 0, 0, 0.3);
+            padding: 20px;
+            border-radius: 5px;
+            margin: 15px 0;
+            border-left: 4px solid #4a90e2;
+            min-height: 100px;
+        }
+
+        .action-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .inventory-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 10px;
+            margin: 20px 0;
+        }
+
+        .inventory-item {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 10px;
+            border-radius: 5px;
+            border: 1px solid #4a90e2;
+        }
+
+        .battle-screen {
+            text-align: center;
+        }
+
+        .enemy-info {
+            background: rgba(139, 0, 0, 0.3);
+            padding: 15px;
+            border-radius: 5px;
+            margin: 15px 0;
+            border: 2px solid #ff0000;
+        }
+
+        .hp-bar {
+            background: rgba(0, 0, 0, 0.5);
+            border-radius: 10px;
+            height: 25px;
+            margin: 10px 0;
+            overflow: hidden;
+            border: 2px solid #4a90e2;
+        }
+
+        .hp-fill {
+            background: linear-gradient(90deg, #00ff00 0%, #ffff00 50%, #ff0000 100%);
+            height: 100%;
+            transition: width 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #000;
+            font-weight: bold;
+        }
+
+        .race-option {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 15px;
+            margin: 10px 0;
+            border-radius: 5px;
+            border: 2px solid #4a90e2;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .race-option:hover {
+            background: rgba(74, 144, 226, 0.3);
+            transform: scale(1.02);
+        }
+
+        .race-option.selected {
+            border-color: #00ff00;
+            background: rgba(0, 255, 0, 0.2);
+        }
+
+        @media (max-width: 600px) {
+            .game-container {
+                padding: 15px;
+            }
+            
+            button {
+                padding: 12px 20px;
+                font-size: 14px;
+            }
+
+            .logo {
+                font-size: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <div class="logo">
+          ▄▄▄▄███▄▄▄▄    ▄█      ███        ▄█    █▄       ▄████████  ▄█   ▄█       
+        ▄██▀▀▀███▀▀▀██▄ ███  ▀█████████▄   ███    ███     ███    ███ ███  ███       
+        ███   ███   ███ ███▌    ▀███▀▀██   ███    ███     ███    ███ ███▌ ███       
+        ███   ███   ███ ███▌     ███   ▀  ▄███▄▄▄▄███▄▄  ▄███▄▄▄▄██▀ ███▌ ███       
+        ███   ███   ███ ███▌     ███     ▀▀███▀▀▀▀███▀  ▀▀███▀▀▀▀▀   ███▌ ███       
+        ███   ███   ███ ███      ███       ███    ███   ▀███████████ ███  ███       
+        ███   ███   ███ ███      ███       ███    ███     ███    ███ ███  ███▌    ▄ 
+         ▀█   ███   █▀  █▀      ▄████▀     ███    █▀      ███    ███ █▀   █████▄▄██ 
+                                                          ███    ███      ▀         
+                                        ® Manel Roca                               
+        </div>
+
+        <!-- Pantalla de menú principal -->
+        <div id="main-menu" class="screen active">
+            <div class="menu">
+                <h2>Menú Principal</h2>
+                <button onclick="startNewGame()">Nova Partida</button>
+                <button onclick="showCredits()">Crèdits</button>
+            </div>
+        </div>
+
+        <!-- Pantalla de creación de personaje -->
+        <div id="character-creation" class="screen">
+            <div class="menu">
+                <h2>Creació de Personatge</h2>
+                <div style="margin: 20px 0;">
+                    <label for="player-name" style="display: block; margin-bottom: 10px;">Quin és el teu nom?</label>
+                    <input type="text" id="player-name" placeholder="Nom del personatge" maxlength="20">
+                </div>
+                
+                <h3 style="color: #88caff; margin: 20px 0;">Selecciona la teva raça:</h3>
+                
+                <div class="race-option" onclick="selectRace(1)">
+                    <h4 class="color-green">🏹 Elf</h4>
+                    <p>Àgil i ràpid, però amb menys vida</p>
+                    <small>Vida: 80 | Atac: 25 | Armadura: 5 | Agilitat: 85%</small>
+                </div>
+
+                <div class="race-option" onclick="selectRace(2)">
+                    <h4 class="color-blue">⚔️ Humà</h4>
+                    <p>Equilibrat en totes les estadístiques</p>
+                    <small>Vida: 100 | Atac: 25 | Armadura: 5 | Agilitat: 70%</small>
+                </div>
+
+                <div class="race-option" onclick="selectRace(3)">
+                    <h4 class="color-yellow">🛡️ Nan</h4>
+                    <p>Resistent però més lent</p>
+                    <small>Vida: 120 | Atac: 20 | Armadura: 10 | Agilitat: 50%</small>
+                </div>
+
+                <button onclick="createCharacter()" style="margin-top: 20px;">Crear Personatge</button>
+            </div>
+        </div>
+
+        <!-- Pantalla principal del juego -->
+        <div id="game-screen" class="screen">
+            <div class="stats-bar">
+                <p><span class="color-cyan" id="player-name-display">Aventurer</span> | 
+                   Vida: <span class="color-green" id="player-hp">100</span> | 
+                   Nivell: <span class="color-yellow" id="player-level">1</span> | 
+                   EXP: <span class="color-blue" id="player-exp">0</span> | 
+                   Monedes: <span class="color-yellow" id="player-coins">0</span></p>
+                <p>Ruta: <span id="current-route">1</span> | KM: <span id="current-km">0</span></p>
+            </div>
+
+            <div class="game-text" id="game-log">
+                Benvingut a Mithril! Estàs preparat per l'aventura?
+            </div>
+
+            <div class="action-buttons">
+                <button onclick="walk()">🚶 Caminar</button>
+                <button onclick="showInventory()">🎒 Inventari</button>
+                <button onclick="showStats()">📊 Stats</button>
+                <button onclick="rest()">💤 Descansar</button>
+                <button onclick="saveGame()">💾 Guardar</button>
+            </div>
+        </div>
+
+        <!-- Pantalla de batalla -->
+        <div id="battle-screen" class="screen">
+            <div class="stats-bar">
+                <p><span class="color-cyan" id="battle-player-name">Tu</span> - 
+                   Vida: <span class="color-green" id="battle-player-hp">100</span></p>
+                <div class="hp-bar">
+                    <div class="hp-fill" id="player-hp-bar" style="width: 100%;">100%</div>
+                </div>
+            </div>
+
+            <div class="enemy-info">
+                <h3 class="color-red" id="enemy-name">Enemic</h3>
+                <p>Vida: <span class="color-red" id="enemy-hp">30</span></p>
+                <div class="hp-bar">
+                    <div class="hp-fill" id="enemy-hp-bar" style="width: 100%; background: linear-gradient(90deg, #ff0000 0%, #ff4444 100%);">100%</div>
+                </div>
+            </div>
+
+            <div class="game-text" id="battle-log">
+                Ha aparegut un enemic!
+            </div>
+
+            <div class="action-buttons">
+                <button onclick="attack()">⚔️ Atacar</button>
+                <button onclick="defend()">🛡️ Defensar</button>
+                <button onclick="usePotion()">🧪 Usar Poció</button>
+                <button onclick="flee()">🏃 Fugir</button>
+            </div>
+        </div>
+
+        <!-- Pantalla de inventario -->
+        <div id="inventory-screen" class="screen">
+            <h2 class="color-magenta" style="text-align: center; margin-bottom: 20px;">Inventari</h2>
+            <div id="inventory-content" class="inventory-grid">
+                <!-- El inventario se genera dinámicamente -->
+            </div>
+            <div style="text-align: center; margin-top: 20px;">
+                <button onclick="backToGame()">Tornar</button>
+            </div>
+        </div>
+
+        <!-- Pantalla de stats -->
+        <div id="stats-screen" class="screen">
+            <h2 class="color-blue" style="text-align: center; margin-bottom: 20px;">Estadístiques</h2>
+            <div class="stats-bar" id="stats-content">
+                <!-- Las stats se generan dinámicamente -->
+            </div>
+            <div style="text-align: center; margin-top: 20px;">
+                <button onclick="backToGame()">Tornar</button>
+            </div>
+        </div>
+
+        <!-- Pantalla de créditos -->
+        <div id="credits-screen" class="screen">
+            <div class="menu" style="text-align: center;">
+                <h2>Crèdits</h2>
+                <div class="game-text">
+                    <p>MITHRIL - Aventura RPG</p>
+                    <p>® Manel Roca</p>
+                    <p style="margin-top: 20px;">Versió Web adaptada</p>
+                    <p>Un joc d'aventures i combat</p>
+                </div>
+                <button onclick="backToMainMenu()">Tornar al Menú</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="game.js"></script>
+</body>
+</html>
